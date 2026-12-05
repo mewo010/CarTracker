@@ -30,6 +30,7 @@ const P_VEH='Identify the single vehicle in this image. Return ONLY JSON: {"mk":
 const P_ALL='Identify every vehicle visible. Return ONLY a JSON array of objects with keys mk (MAKE MODEL), gen (GENERATION // YEARS), col, cls (body class), pl (plate text if legible else null). Use [] if none.';
 const P_HOST='This photo was taken from inside a car. Identify the vehicle the camera is in from visible cues (hood, mirrors, dash, shifter, screen, doors, seats). Return ONLY JSON: {"cues":["up to 4 short uppercase cues like HOOD // RED PAINT, max 28 chars"],"top":"MAKE MODEL","conf":0.0 to 1.0}.';
 async function ask(c,b64,prompt){
+ if(/^(AQ\.|AIza)/.test(c.key.trim()))c={...c,prov:'gemini',key:c.key.trim(),model:/^gemini/.test(c.model)?c.model:'gemini-flash-latest'};
  if(c.prov==='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},
   body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}]})});
   const j=await r.json();if(j.error)throw new Error(j.error.message||'API ERROR');const p=j.candidates&&j.candidates[0]&&j.candidates[0].content;if(!p)throw new Error('EMPTY REPLY // TRY AGAIN');return p.parts.map(x=>x.text||'').join('')}
